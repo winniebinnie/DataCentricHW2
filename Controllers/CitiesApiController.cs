@@ -30,17 +30,19 @@ namespace WeatherServer.Controllers
         // GET: api/CitiesApi/5
         [HttpGet("{id}")]
         public async Task<ActionResult<City>> GetCity(int id)
-        {
-            // YOUR CODE HERE
-            City city = new();
-            city.Name = "Chiang Mai";
-            city.Temperature = 0.0f;
-            city.WindDirection = "W";
-            city.WindSpeed = 0.0f;
-            city.Precipitation = 0.0f;
-            city.Condition = "Mock";
-            city.UV = 0.0f;
-            city.LastUpdated = DateTime.Now;
+         {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var city = await _context.Cities
+                .FirstOrDefaultAsync(m => m.Id == id);
+            if (city == null)
+            {
+                return NotFound();
+            }
+            city = await GetUpdatedCityFromApi(city);
             return city;
         }
 
